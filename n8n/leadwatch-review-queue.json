@@ -1,0 +1,41 @@
+{
+  "name": "Leadwatch: review queue to Google Sheets",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1", "name": "Receive findings", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [0, 0],
+      "parameters": {"httpMethod": "POST", "path": "leadwatch", "authentication": "headerAuth", "responseMode": "onReceived", "options": {}}
+    },
+    {
+      "id": "2", "name": "One item per finding", "type": "n8n-nodes-base.splitOut", "typeVersion": 1, "position": [220, 0],
+      "parameters": {"fieldToSplitOut": "body.rows", "options": {}}
+    },
+    {
+      "id": "3", "name": "Append to REVIEW QUEUE", "type": "n8n-nodes-base.googleSheets", "typeVersion": 4.5, "position": [440, 0],
+      "parameters": {
+        "operation": "append",
+        "documentId": {"__rl": true, "mode": "id", "value": "PASTE_SPREADSHEET_ID"},
+        "sheetName": {"__rl": true, "mode": "name", "value": "REVIEW QUEUE"},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company": "={{ $json.company_name }}",
+            "Domain": "={{ $json.company_website }}",
+            "Decision-maker": "={{ $json.contact_name }}",
+            "Title": "={{ $json.contact_role }}",
+            "Signal date": "={{ $json.published }}",
+            "Signal": "={{ $json.problem || $json.title }}",
+            "Question that would settle it": "={{ $json.what_to_verify }}",
+            "Source": "={{ $json.url }}"
+          }
+        },
+        "options": {"cellFormat": "RAW", "locationDefine": {"values": {"headerRow": 2}}}
+      }
+    }
+  ],
+  "connections": {
+    "Receive findings": {"main": [[{"node": "One item per finding", "type": "main", "index": 0}]]},
+    "One item per finding": {"main": [[{"node": "Append to REVIEW QUEUE", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"}
+}

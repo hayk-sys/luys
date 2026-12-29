@@ -1,0 +1,29 @@
+{
+  "max_age_days": 14,
+  "min_rule_score": 5,
+  "max_ai_items_per_run": 40,
+  "max_seconds_per_source": 60,
+  "discourse": [
+    {"name": "n8n", "base": "https://community.n8n.io"},
+    {"name": "make", "base": "https://community.make.com"},
+    {"name": "retell", "base": "https://community.retellai.com"},
+    {"name": "openai", "base": "https://community.openai.com"},
+    {"name": "shopify", "base": "https://community.shopify.com"}
+  ],
+  "discourse_queries": [
+    "our company looking for consultant",
+    "our business help needed",
+    "our team manual data entry",
+    "production broken our customers",
+    "developer left our company",
+    "willing to pay our business"
+  ],
+  "news_queries": [
+    "\"new software\" delays customers company owner apologizes when:7d",
+    "\"billing system\" switch customers complaints company says when:7d",
+    "small business owner \"manual\" paperwork overwhelmed automation when:7d",
+    "accounting firm owner overwhelmed tax season software when:7d",
+    "\"ERP\" implementation problems orders delayed company when:7d"
+  ],
+  "rss": []
+}

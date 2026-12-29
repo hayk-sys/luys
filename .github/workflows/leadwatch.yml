@@ -1,0 +1,31 @@
+name: Leadwatch
+# Manual runs only. To run every day, remove the two comment marks below.
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "17 10 * * *"   # 10:17 UTC daily
+permissions:
+  contents: read
+concurrency: leadwatch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v4   # keeps the record of items already seen
+        with:
+          path: state
+          key: leadwatch-${{ github.run_id }}
+          restore-keys: leadwatch-
+      - run: pip install -r requirements.txt
+      - run: python -m leadwatch.monitor run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LEADWATCH_WEBHOOK_URL: ${{ secrets.LEADWATCH_WEBHOOK_URL }}
+          LEADWATCH_WEBHOOK_TOKEN: ${{ secrets.LEADWATCH_WEBHOOK_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: leadwatch-output, path: out/, retention-days: 14}
